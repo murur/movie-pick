@@ -1,0 +1,61 @@
+import { movies } from "../data/movies";
+import {
+  formatRuntime,
+  getAverageRating,
+  getRatingClass,
+} from "../utils/movie";
+
+export default function MovieInfo() {
+  const movie = movies[0];
+
+  return (
+    <section className="grid gap-8 rounded-xl bg-gray-900 p-6 md:grid-cols-3">
+      {/* 영화 포스터 */}
+      <div>
+        <img
+          src={movie.poster}
+          alt={movie.title}
+          className="aspect-[2/3] w-full rounded-lg object-cover"
+        />
+      </div>
+
+      {/* 영화 정보 */}
+      <div className="md:col-span-2">
+        <div className="mb-4 flex flex-wrap gap-2">
+          <span
+            className={`rounded px-3 py-1 text-sm ${
+              movie.status === "상영중" ? "bg-green-700" : "bg-gray-700"
+            }`}
+          >
+            {movie.status}
+          </span>
+
+          <span
+            className={`rounded px-3 py-1 text-sm ${getRatingClass(movie.ageRating)}`}
+          >
+            {movie.ageRating}
+          </span>
+        </div>
+
+        <h2 className="text-4xl font-bold md:text-5xl">{movie.title}</h2>
+
+        <p className="mt-2 text-lg text-gray-400">{movie.englishTitle}</p>
+
+        <p className="mt-6 text-2xl font-bold text-yellow-400">
+          ★ {getAverageRating(movie.reviews).toFixed(1)} / 10
+        </p>
+
+        <div className="mt-6 space-y-3 text-gray-300">
+          <p>장르 : {movie.genre}</p>
+          <p>개봉 연도 : {movie.year}</p>
+          <p>상영 시간 : {formatRuntime(movie.runtime)}</p>
+          <p>감독 : {movie.director}</p>
+        </div>
+
+        <p className="mt-6 leading-relaxed text-gray-400">
+          시간의 끝에서 인류의 미래를 마주하다.
+        </p>
+      </div>
+    </section>
+  );
+}

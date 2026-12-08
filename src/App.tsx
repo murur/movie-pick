@@ -1,8 +1,22 @@
+import Header from "./components/Header";
+import MovieInfo from "./components/MovieInfo";
+import Synopsis from "./components/Synopsis";
+import CastList from "./components/CastList";
+import ReviewList from "./components/ReviewList";
+import RecommendedMovies from "./components/RecommendedMovies";
+
 export default function App() {
   return (
-    <div className="bg-black p-10 text-white">
-      <h1 className="text-4xl font-bold text-red-500">MOVIE PICK</h1>
-      <p>영화 소개 페이지</p>
+    <div className="min-h-screen bg-gray-950 text-white">
+      <Header />
+
+      <main className="mx-auto max-w-6xl space-y-8 px-6 py-8">
+        <MovieInfo />
+        <Synopsis />
+        <CastList />
+        <ReviewList />
+        <RecommendedMovies />
+      </main>
     </div>
   );
 }
