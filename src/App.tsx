@@ -10,6 +10,9 @@ import SearchBar from "./components/SearchBar";
 import GenreFilter from "./components/GenreFilter";
 import type { Genre, LoadStatus, Movie, ViewMode } from "./types";
 
+// 브라우저에 찜한 영화의 ID를 저장할 때 사용하는 이름입니다.
+const favoritesKey = "movie-pick-favorites";
+
 export default function App() {
   // 서버에서 받은 영화와 불러오기 상태를 저장합니다.
   const [movies, setMovies] = useState<Movie[]>([]);
@@ -22,6 +25,26 @@ export default function App() {
 
   // 선택한 영화의 ID를 저장합니다. null은 목록 화면을 뜻합니다.
   const [selectedId, setSelectedId] = useState<number | null>(null);
+
+  // 처음 실행할 때 브라우저에 저장된 찜 목록을 읽습니다.
+  const [favoriteIds, setFavoriteIds] = useState<number[]>(() => {
+    try {
+      const saved = localStorage.getItem(favoritesKey);
+      if (saved === null) {
+        return [];
+      }
+
+      const savedIds: number[] = JSON.parse(saved);
+      if (!Array.isArray(savedIds)) {
+        return [];
+      }
+
+      return savedIds.filter((id, index) => typeof id === "number" && savedIds.indexOf(id) === index);
+    } catch {
+      return [];
+    }
+  });
+  const [showFavorites, setShowFavorites] = useState(false);
 
   // 처음 화면을 열거나 다시 시도할 때 영화 데이터를 불러옵니다.
   useEffect(() => {
@@ -59,6 +82,15 @@ export default function App() {
     };
   }, [retryCount]);
 
+  // 찜 목록이 바뀔 때마다 저장하여 새로고침한 뒤에도 유지합니다.
+  useEffect(() => {
+    try {
+      localStorage.setItem(favoritesKey, JSON.stringify(favoriteIds));
+    } catch {
+      // 저장이 차단된 브라우저에서는 현재 화면의 찜 목록을 사용합니다.
+    }
+  }, [favoriteIds]);
+
   // 상태를 다시 로딩으로 바꾸고 불러오기를 실행합니다.
   function retryLoading() {
     setLoadStatus("loading");
@@ -71,13 +103,35 @@ export default function App() {
     window.scrollTo(0, 0);
   }
 
+  // 이미 찜한 ID는 제거하고, 처음 찜한 ID는 뒤에 추가합니다.
+  function toggleFavorite(id: number) {
+    setFavoriteIds((previousIds) => {
+      if (previousIds.includes(id)) {
+        return previousIds.filter((favoriteId) => favoriteId !== id);
+      }
+      return [...previousIds, id];
+    });
+  }
+
+  // 탭을 누르면 상세 화면을 닫고 해당 목록을 보여 줍니다.
+  function changeTab(nextShowFavorites: boolean) {
+    setShowFavorites(nextShowFavorites);
+    setSelectedId(null);
+    window.scrollTo(0, 0);
+  }
+
   // 선택한 영화를 찾지 못하면 목록을 보여 줍니다.
   const selectedMovie = movies.find((movie) => movie.id === selectedId);
   const viewMode: ViewMode = selectedMovie ? "detail" : "list";
+  const isSelectedFavorite = selectedMovie ? favoriteIds.includes(selectedMovie.id) : false;
 
-  // 한글·영어 제목과 장르 조건에 모두 맞는 영화만 남깁니다.
+  // 찜 탭에는 찜한 영화만, 전체 탭에는 검색어와 장르에 맞는 영화를 보여 줍니다.
   const searchTerm = keyword.trim().toLowerCase();
   const visibleMovies = movies.filter((movie) => {
+    if (showFavorites) {
+      return favoriteIds.includes(movie.id);
+    }
+
     const matchesKeyword = movie.title.toLowerCase().includes(searchTerm)
       || movie.englishTitle.toLowerCase().includes(searchTerm);
     const matchesGenre = genre === "전체" || movie.genre === genre;
@@ -86,7 +140,11 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-gray-950 text-white">
-      <Header />
+      <Header
+        favoriteCount={favoriteIds.length}
+        showFavorites={showFavorites}
+        onChangeTab={changeTab}
+      />
 
       <main className="mx-auto max-w-6xl space-y-8 px-6 py-8">
         {/* 불러오기 결과에 따라 로딩, 오류, 성공 화면을 보여 줍니다. */}
@@ -112,14 +170,26 @@ export default function App() {
         {loadStatus === "success" && (
           viewMode === "detail" && selectedMovie ? (
             <div className="space-y-8">
-              {/* 목록으로 돌아갈 때 검색어와 장르 상태는 그대로 사용합니다. */}
-              <button
-                type="button"
-                onClick={() => setSelectedId(null)}
-                className="rounded-lg bg-gray-800 px-4 py-2 font-bold hover:bg-gray-700"
-              >
-                ← 목록으로
-              </button>
+              <div className="flex flex-wrap gap-3">
+                {/* 목록으로 돌아갈 때 검색어와 장르 상태는 그대로 사용합니다. */}
+                <button
+                  type="button"
+                  onClick={() => setSelectedId(null)}
+                  className="rounded-lg bg-gray-800 px-4 py-2 font-bold hover:bg-gray-700"
+                >
+                  ← 목록으로
+                </button>
+                {/* 카드와 상세 화면에서 같은 찜 상태를 사용합니다. */}
+                <button
+                  type="button"
+                  aria-pressed={isSelectedFavorite}
+                  onClick={() => toggleFavorite(selectedMovie.id)}
+                  className="rounded-lg bg-gray-800 px-4 py-2 font-bold text-red-300 hover:bg-gray-700"
+                >
+                  <span aria-hidden="true">{isSelectedFavorite ? "♥" : "♡"}</span>{" "}
+                  {isSelectedFavorite ? "찜 해제" : "찜하기"}
+                </button>
+              </div>
               <MovieInfo movie={selectedMovie} />
               <Synopsis synopsis={selectedMovie.synopsis} />
               <CastList cast={selectedMovie.cast} />
@@ -128,10 +198,20 @@ export default function App() {
             </div>
           ) : (
             <section className="space-y-5">
-              <h2 className="text-2xl font-bold">전체 영화</h2>
-              <SearchBar keyword={keyword} onKeywordChange={setKeyword} />
-              <GenreFilter movies={movies} genre={genre} onGenreChange={setGenre} />
-              <MovieList movies={visibleMovies} onSelect={openMovie} />
+              <h2 className="text-2xl font-bold">{showFavorites ? "찜한 영화" : "전체 영화"}</h2>
+              {!showFavorites && (
+                <div className="space-y-4">
+                  <SearchBar keyword={keyword} onKeywordChange={setKeyword} />
+                  <GenreFilter movies={movies} genre={genre} onGenreChange={setGenre} />
+                </div>
+              )}
+              <MovieList
+                movies={visibleMovies}
+                favoriteIds={favoriteIds}
+                onSelect={openMovie}
+                onToggleFavorite={toggleFavorite}
+                emptyMessage={showFavorites ? "찜한 영화가 없습니다." : "검색 결과가 없습니다."}
+              />
             </section>
           )
         )}
