@@ -4,11 +4,12 @@ import MovieInfo from "./components/MovieInfo";
 import Synopsis from "./components/Synopsis";
 import CastList from "./components/CastList";
 import ReviewList from "./components/ReviewList";
+import ReviewForm from "./components/ReviewForm";
 import RecommendedMovies from "./components/RecommendedMovies";
 import MovieList from "./components/MovieList";
 import SearchBar from "./components/SearchBar";
 import GenreFilter from "./components/GenreFilter";
-import type { Genre, LoadStatus, Movie, ViewMode } from "./types";
+import type { Genre, LoadStatus, Movie, ReviewInput, ViewMode } from "./types";
 
 // 브라우저에 찜한 영화의 ID를 저장할 때 사용하는 이름입니다.
 const favoritesKey = "movie-pick-favorites";
@@ -120,6 +121,15 @@ export default function App() {
     window.scrollTo(0, 0);
   }
 
+  // 선택한 영화에만 리뷰를 추가해 상세와 목록의 평점을 함께 갱신합니다.
+  function addReview(id: number, review: ReviewInput) {
+    setMovies((previousMovies) =>
+      previousMovies.map((movie) => (
+        movie.id === id ? { ...movie, reviews: [...movie.reviews, review] } : movie
+      )),
+    );
+  }
+
   // 선택한 영화를 찾지 못하면 목록을 보여 줍니다.
   const selectedMovie = movies.find((movie) => movie.id === selectedId);
   const viewMode: ViewMode = selectedMovie ? "detail" : "list";
@@ -193,6 +203,7 @@ export default function App() {
               <MovieInfo movie={selectedMovie} />
               <Synopsis synopsis={selectedMovie.synopsis} />
               <CastList cast={selectedMovie.cast} />
+              <ReviewForm onAddReview={(review) => addReview(selectedMovie.id, review)} />
               <ReviewList reviews={selectedMovie.reviews} />
               <RecommendedMovies movies={movies.filter((movie) => movie.id !== selectedMovie.id)} />
             </div>

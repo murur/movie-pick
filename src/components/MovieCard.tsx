@@ -12,7 +12,7 @@ type MovieCardProps = {
 // 영화 한 편의 포스터와 상영 정보, 리뷰 평점을 표시합니다.
 export default function MovieCard({ movie, onSelect, isFavorite, onToggleFavorite }: MovieCardProps) {
   const ratingText = movie.reviews.length > 0
-    ? `★ ${getAverageRating(movie.reviews).toFixed(1)} / 10`
+    ? `★ ${getAverageRating(movie.reviews).toFixed(1)} / 5`
     : "리뷰 없음";
 
   return (
@@ -30,6 +30,9 @@ export default function MovieCard({ movie, onSelect, isFavorite, onToggleFavorit
         </p>
         <p className={movie.reviews.length > 0 ? "text-yellow-400" : "text-gray-400"}>
           {ratingText}
+          {movie.reviews.length > 0 && (
+            <span className="ml-2 text-sm text-gray-400">리뷰 {movie.reviews.length}개</span>
+          )}
         </p>
       </div>
       {/* 상세 보기 버튼을 누르면 카드의 클릭 이벤트가 실행됩니다. */}

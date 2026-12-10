@@ -41,9 +41,14 @@ export default function MovieInfo({ movie }: MovieInfoProps) {
 
         <p className="mt-2 text-lg text-gray-400">{movie.englishTitle}</p>
 
-        <p className="mt-6 text-2xl font-bold text-yellow-400">
-          ★ {getAverageRating(movie.reviews).toFixed(1)} / 10
-        </p>
+        {/* 리뷰가 없을 때는 0점 대신 빈 상태를 표시합니다. */}
+        {movie.reviews.length > 0 ? (
+          <p className="mt-6 text-2xl font-bold text-yellow-400">
+            ★ {getAverageRating(movie.reviews).toFixed(1)} / 5
+          </p>
+        ) : (
+          <p className="mt-6 text-gray-400">리뷰 없음</p>
+        )}
 
         <div className="mt-6 space-y-3 text-gray-300">
           <p>장르 : {movie.genre}</p>
