@@ -1,13 +1,19 @@
 import { useEffect, useState } from "react";
 import Header from "./components/Header";
 import MovieList from "./components/MovieList";
-import type { LoadStatus, Movie } from "./types";
+import SearchBar from "./components/SearchBar";
+import GenreFilter from "./components/GenreFilter";
+import type { Genre, LoadStatus, Movie } from "./types";
 
 export default function App() {
   // 서버에서 받은 영화와 불러오기 상태를 저장합니다.
   const [movies, setMovies] = useState<Movie[]>([]);
   const [loadStatus, setLoadStatus] = useState<LoadStatus>("loading");
   const [retryCount, setRetryCount] = useState(0);
+
+  // 검색어와 선택한 장르를 App에서 관리합니다.
+  const [keyword, setKeyword] = useState("");
+  const [genre, setGenre] = useState<Genre | "전체">("전체");
 
   // 처음 화면을 열거나 다시 시도할 때 영화 데이터를 불러옵니다.
   useEffect(() => {
@@ -51,6 +57,15 @@ export default function App() {
     setRetryCount(retryCount + 1);
   }
 
+  // 한글·영어 제목과 장르 조건에 모두 맞는 영화만 남깁니다.
+  const searchTerm = keyword.trim().toLowerCase();
+  const visibleMovies = movies.filter((movie) => {
+    const matchesKeyword = movie.title.toLowerCase().includes(searchTerm)
+      || movie.englishTitle.toLowerCase().includes(searchTerm);
+    const matchesGenre = genre === "전체" || movie.genre === genre;
+    return matchesKeyword && matchesGenre;
+  });
+
   return (
     <div className="min-h-screen bg-gray-950 text-white">
       <Header />
@@ -79,7 +94,9 @@ export default function App() {
         {loadStatus === "success" && (
           <section className="space-y-5">
             <h2 className="text-2xl font-bold">전체 영화</h2>
-            <MovieList movies={movies} />
+            <SearchBar keyword={keyword} onKeywordChange={setKeyword} />
+            <GenreFilter movies={movies} genre={genre} onGenreChange={setGenre} />
+            <MovieList movies={visibleMovies} />
           </section>
         )}
       </main>

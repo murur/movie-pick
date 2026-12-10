@@ -18,6 +18,7 @@ export default function MovieCard({ movie }: MovieCardProps) {
 
       <div className="space-y-2 p-4">
         <h3 className="text-lg font-bold">{movie.title}</h3>
+        <p className="text-sm text-gray-400">{movie.englishTitle}</p>
         <p className="text-sm text-gray-400">
           {movie.genre} · {formatRuntime(movie.runtime)}
         </p>
