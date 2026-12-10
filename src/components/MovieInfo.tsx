@@ -1,13 +1,16 @@
-import { movies } from "../data/movies";
+import type { Movie } from "../types";
 import {
   formatRuntime,
   getAverageRating,
   getRatingClass,
 } from "../utils/movie";
 
-export default function MovieInfo() {
-  const movie = movies[0];
+type MovieInfoProps = {
+  movie: Movie;
+};
 
+// 전달받은 영화의 포스터와 기본 정보를 보여 줍니다.
+export default function MovieInfo({ movie }: MovieInfoProps) {
   return (
     <section className="grid gap-8 rounded-xl bg-gray-900 p-6 md:grid-cols-3">
       {/* 영화 포스터 */}
@@ -52,9 +55,11 @@ export default function MovieInfo() {
           <p>감독 : {movie.director}</p>
         </div>
 
-        <p className="mt-6 leading-relaxed text-gray-400">
-          시간의 끝에서 인류의 미래를 마주하다.
-        </p>
+        {movie.id === 1 && (
+          <p className="mt-6 leading-relaxed text-gray-400">
+            시간의 끝에서 인류의 미래를 마주하다.
+          </p>
+        )}
       </div>
     </section>
   );
