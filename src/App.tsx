@@ -1,10 +1,6 @@
 import { useEffect, useState } from "react";
 import Header from "./components/Header";
-import MovieInfo from "./components/MovieInfo";
-import Synopsis from "./components/Synopsis";
-import CastList from "./components/CastList";
-import ReviewList from "./components/ReviewList";
-import RecommendedMovies from "./components/RecommendedMovies";
+import MovieList from "./components/MovieList";
 import type { LoadStatus, Movie } from "./types";
 
 export default function App() {
@@ -55,8 +51,6 @@ export default function App() {
     setRetryCount(retryCount + 1);
   }
 
-  const movie = movies[0];
-
   return (
     <div className="min-h-screen bg-gray-950 text-white">
       <Header />
@@ -83,19 +77,10 @@ export default function App() {
         )}
 
         {loadStatus === "success" && (
-          <div className="space-y-8">
-            {movie ? (
-              <>
-                <MovieInfo movie={movie} />
-                <Synopsis synopsis={movie.synopsis} />
-                <CastList cast={movie.cast} />
-                <ReviewList reviews={movie.reviews} />
-                <RecommendedMovies movies={movies.filter((item) => item.id !== movie.id)} />
-              </>
-            ) : (
-              <p>등록된 영화가 없습니다.</p>
-            )}
-          </div>
+          <section className="space-y-5">
+            <h2 className="text-2xl font-bold">전체 영화</h2>
+            <MovieList movies={movies} />
+          </section>
         )}
       </main>
     </div>

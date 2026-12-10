@@ -1,4 +1,5 @@
 import type { Movie } from "../types";
+import MoviePoster from "./MoviePoster";
 
 type RecommendedMoviesProps = {
   movies: Movie[];
@@ -18,11 +19,7 @@ export default function RecommendedMovies({ movies }: RecommendedMoviesProps) {
         {/* 각 추천 영화의 포스터와 장르, 개봉 연도를 표시합니다. */}
         {movies.map((movie) => (
           <div key={movie.id} className="overflow-hidden rounded-lg bg-gray-800">
-            <img
-              src={movie.poster}
-              alt={movie.title}
-              className="aspect-[2/3] w-full object-cover"
-            />
+            <MoviePoster poster={movie.poster} title={movie.title} />
 
             <div className="p-4">
               <h3 className="text-xl font-bold">{movie.title}</h3>

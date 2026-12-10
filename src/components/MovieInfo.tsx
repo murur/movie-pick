@@ -4,6 +4,7 @@ import {
   getAverageRating,
   getRatingClass,
 } from "../utils/movie";
+import MoviePoster from "./MoviePoster";
 
 type MovieInfoProps = {
   movie: Movie;
@@ -14,12 +15,8 @@ export default function MovieInfo({ movie }: MovieInfoProps) {
   return (
     <section className="grid gap-8 rounded-xl bg-gray-900 p-6 md:grid-cols-3">
       {/* 영화 포스터 */}
-      <div>
-        <img
-          src={movie.poster}
-          alt={movie.title}
-          className="aspect-[2/3] w-full rounded-lg object-cover"
-        />
+      <div className="self-start overflow-hidden rounded-lg">
+        <MoviePoster poster={movie.poster} title={movie.title} />
       </div>
 
       {/* 영화 정보 */}
