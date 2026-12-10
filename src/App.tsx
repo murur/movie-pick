@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react";
 import Header from "./components/Header";
+import MovieInfo from "./components/MovieInfo";
+import Synopsis from "./components/Synopsis";
+import CastList from "./components/CastList";
+import ReviewList from "./components/ReviewList";
+import RecommendedMovies from "./components/RecommendedMovies";
 import MovieList from "./components/MovieList";
 import SearchBar from "./components/SearchBar";
 import GenreFilter from "./components/GenreFilter";
-import type { Genre, LoadStatus, Movie } from "./types";
+import type { Genre, LoadStatus, Movie, ViewMode } from "./types";
 
 export default function App() {
   // 서버에서 받은 영화와 불러오기 상태를 저장합니다.
@@ -14,6 +19,9 @@ export default function App() {
   // 검색어와 선택한 장르를 App에서 관리합니다.
   const [keyword, setKeyword] = useState("");
   const [genre, setGenre] = useState<Genre | "전체">("전체");
+
+  // 선택한 영화의 ID를 저장합니다. null은 목록 화면을 뜻합니다.
+  const [selectedId, setSelectedId] = useState<number | null>(null);
 
   // 처음 화면을 열거나 다시 시도할 때 영화 데이터를 불러옵니다.
   useEffect(() => {
@@ -57,6 +65,16 @@ export default function App() {
     setRetryCount(retryCount + 1);
   }
 
+  // 카드를 누르면 선택한 영화의 상세 화면을 위에서부터 보여 줍니다.
+  function openMovie(id: number) {
+    setSelectedId(id);
+    window.scrollTo(0, 0);
+  }
+
+  // 선택한 영화를 찾지 못하면 목록을 보여 줍니다.
+  const selectedMovie = movies.find((movie) => movie.id === selectedId);
+  const viewMode: ViewMode = selectedMovie ? "detail" : "list";
+
   // 한글·영어 제목과 장르 조건에 모두 맞는 영화만 남깁니다.
   const searchTerm = keyword.trim().toLowerCase();
   const visibleMovies = movies.filter((movie) => {
@@ -92,12 +110,30 @@ export default function App() {
         )}
 
         {loadStatus === "success" && (
-          <section className="space-y-5">
-            <h2 className="text-2xl font-bold">전체 영화</h2>
-            <SearchBar keyword={keyword} onKeywordChange={setKeyword} />
-            <GenreFilter movies={movies} genre={genre} onGenreChange={setGenre} />
-            <MovieList movies={visibleMovies} />
-          </section>
+          viewMode === "detail" && selectedMovie ? (
+            <div className="space-y-8">
+              {/* 목록으로 돌아갈 때 검색어와 장르 상태는 그대로 사용합니다. */}
+              <button
+                type="button"
+                onClick={() => setSelectedId(null)}
+                className="rounded-lg bg-gray-800 px-4 py-2 font-bold hover:bg-gray-700"
+              >
+                ← 목록으로
+              </button>
+              <MovieInfo movie={selectedMovie} />
+              <Synopsis synopsis={selectedMovie.synopsis} />
+              <CastList cast={selectedMovie.cast} />
+              <ReviewList reviews={selectedMovie.reviews} />
+              <RecommendedMovies movies={movies.filter((movie) => movie.id !== selectedMovie.id)} />
+            </div>
+          ) : (
+            <section className="space-y-5">
+              <h2 className="text-2xl font-bold">전체 영화</h2>
+              <SearchBar keyword={keyword} onKeywordChange={setKeyword} />
+              <GenreFilter movies={movies} genre={genre} onGenreChange={setGenre} />
+              <MovieList movies={visibleMovies} onSelect={openMovie} />
+            </section>
+          )
         )}
       </main>
     </div>
